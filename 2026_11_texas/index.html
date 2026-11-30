@@ -39,7 +39,7 @@
     .row-hit { fill: transparent; cursor: pointer; }
     .row.is-dim .bar { opacity: 0.35; }
 
-    .footnote { margin-top: 14px; font-family: "Benton"; }
+    .footnote { margin-top: 8px; font-family: "Benton"; }
   </style>
 </head>
 <body>
@@ -84,7 +84,7 @@
       barGap: 4,
       groupGap: 22,
       groupLabelHeight: 20,
-      margin: { top: 4, right: 52, bottom: 52, left: 70 }
+      margin: { top: 4, right: 52, bottom: 46, left: 70 }
     };
 
     // Fallback copy of the CSV, used only if the file can't be fetched
@@ -280,6 +280,14 @@
     d3.csv(CONFIG.csv)
       .then(init)
       .catch(() => init(d3.csvParse(FALLBACK)));
+
+    // Tell an embedding page (e.g. Drupal iframe) how tall the content is
+    function postHeight() {
+      const h = Math.ceil(document.getElementById("container").getBoundingClientRect().bottom) + 10;
+      window.parent.postMessage({ type: "tx-rpv-height", height: h }, "*");
+    }
+    new ResizeObserver(postHeight).observe(document.getElementById("container"));
+    window.addEventListener("load", postHeight);
   </script>
 </body>
 </html>
