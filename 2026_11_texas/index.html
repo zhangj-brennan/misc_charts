@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     /* ---- chart-specific additions on top of style.css ---- */
-    #container { max-width: 600px; margin: 10px auto; padding: 0 10px; box-sizing: content-box; }
-    #title, .panel { max-width: 600px; }
+    #container { max-width: 880px; margin: 10px auto; padding: 0 10px; box-sizing: content-box; }
+    #title, .panel { max-width: 880px; }
     .controls { justify-content: space-between; padding: 6px 0 10px; }
     .view-toggle { margin-right: 0; }
     @media (max-width: 500px) {
@@ -172,7 +172,7 @@
     }
 
     function render(animate) {
-      const width = Math.min(container.node().clientWidth, 600);
+      const width = Math.min(container.node().clientWidth, 880);
       const { margin, barHeight } = CONFIG;
       const { groups, pos, height } = layout();
       const t = svg.transition().duration(animate ? 600 : 0).ease(d3.easeCubicInOut);
