@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     /* ---- chart-specific additions on top of style.css ---- */
-    #container { max-width: 880px; margin: 10px auto; padding: 0 10px; box-sizing: content-box; }
+    #container { max-width: 880px; margin: 10px auto 0; padding: 0 10px; box-sizing: content-box; }
     #title, .panel { max-width: 880px; }
     .controls { justify-content: space-between; padding: 6px 0 10px; }
     .view-toggle { margin-right: 0; }
@@ -283,7 +283,7 @@
 
     // Tell an embedding page (e.g. Drupal iframe) how tall the content is
     function postHeight() {
-      const h = Math.ceil(document.getElementById("container").getBoundingClientRect().bottom) + 10;
+      const h = Math.ceil(document.getElementById("container").getBoundingClientRect().bottom) + 4;
       window.parent.postMessage({ type: "tx-rpv-height", height: h }, "*");
     }
     new ResizeObserver(postHeight).observe(document.getElementById("container"));
