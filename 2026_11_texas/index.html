@@ -201,7 +201,7 @@
             .attr("x", 0).attr("y", d => d.y + 13).style("opacity", 0)
             .text(d => d.key)
             .call(e => e.transition(t).style("opacity", 1)),
-          update => update.call(u => u.transition(t).attr("y", d => d.y + 13)),
+          update => update.call(u => u.transition(t).attr("y", d => d.y + 13).style("opacity", 1)),
           exit => exit.call(e => e.transition(t).style("opacity", 0).remove())
         );
 
@@ -274,7 +274,16 @@
     function init(rows) {
       data = rows.map(parseRow);
       render(false);
-      window.addEventListener("resize", () => render(false));
+      // Only redraw when the width changes. Height-only resizes come from the
+      // embedding iframe growing to fit the chart after a toggle; redrawing then
+      // would cancel the toggle animation mid-way.
+      let lastWidth = container.node().clientWidth;
+      window.addEventListener("resize", () => {
+        const w = container.node().clientWidth;
+        if (w === lastWidth) return;
+        lastWidth = w;
+        render(false);
+      });
     }
 
     d3.csv(CONFIG.csv)
