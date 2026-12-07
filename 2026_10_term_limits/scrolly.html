@@ -179,7 +179,11 @@
 
     /* Term buttons, copied from index.html */
     .term-timeline {
-      margin: 24px 0 24px;
+      margin: 16px 0;
+    }
+
+    .term-timeline .term-timeline-label {
+      font-size: 15px;
     }
 
     .term-timeline-label {
@@ -198,14 +202,14 @@
 
     .term-buttons button {
       flex: 0 0 auto;
-      padding: 2px 10px;
+      padding: 6px 14px;
       white-space: nowrap;
       line-height: 1.2;
       border: 0;
       background: var(--chart-background);
       color: var(--control-color);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -219,9 +223,26 @@
       background: #d9d9d9;
     }
 
+    /* Selected step: yellow highlight */
     .term-buttons button.is-active {
-      background: var(--control-color);
-      color: #ffffff;
+      background: var(--chart-highlight);
+      color: #000000;
+    }
+
+    /* Tighter spacing inside the pinned block so it fits on screen */
+    .term-sticky .plan-section {
+      margin-top: 16px;
+    }
+
+    .term-sticky .plan-section:first-child {
+      margin-top: 0;
+    }
+
+    /* Last part pinned below the banner while the scroll advances the steps */
+    .term-sticky {
+      position: sticky;
+      top: var(--term-sticky-top, 0px);
+      background: var(--chart-background);
     }
 
     .term-buttons button:focus-visible {
@@ -251,7 +272,7 @@
 
     .limits-table th,
     .limits-table td {
-      padding: 3px 20px 3px 0;
+      padding: 2px 20px 2px 0;
       border-bottom: 1px solid var(--chart-grid);
       text-align: left;
       vertical-align: bottom;
@@ -791,49 +812,55 @@
     </div>
   </section>
 
-  <!-- Parallel timelines for Prospective and Delayed Phase-in -->
-  <section class="plan-section">
-    <p class="plan-intro" id="limitsIntro">The implementation of <strong>Prospective</strong> and <strong>Delayed Phase-in</strong> depends on when current justices want to retire. Set year of retirement, age, or tenure for current justices below. In the <strong>Prospective</strong> plan, when current justices retire affects the size of the court; in the <strong>Delayed Phase-in</strong>, it affects the schedule of new appointments.</p>
-    <fieldset class="justice-limits" aria-labelledby="limitsIntro">
-      <table class="limits-table">
-        <thead>
-          <tr><th>Justice</th><th>Year of retirement</th><th>Age at retirement</th><th>Tenure at retirement</th></tr>
-        </thead>
-        <tbody id="justiceLimits"></tbody>
-      </table>
-    </fieldset>
-    <!-- Term buttons, copied from index.html -->
-    <div class="term-timeline">
-      <p class="term-timeline-label" id="termTimelineLabel">See the Court at the end of:</p>
-      <div class="term-buttons" role="group" aria-labelledby="termTimelineLabel">
-        <button type="button" class="is-active" aria-pressed="true" data-terms="-1">Today</button>
-        <button type="button" aria-pressed="false" data-terms="0">Current presidential term (2029)</button>
-        <button type="button" aria-pressed="false" data-terms="1">Next term (2033)</button>
-        <button type="button" aria-pressed="false" data-terms="2">2037</button>
-        <button type="button" aria-pressed="false" data-terms="3">2041</button>
-        <button type="button" aria-pressed="false" data-terms="4">2045</button>
-        <button type="button" aria-pressed="false" data-terms="5">2049</button>
-      </div>
-    </div>
-    <h2 class="graphic-title">Prospective</h2>
-    <p class="graphic-deck">Current justices retire when they want to. Regularized appointments start right away. All new justices retire after 18 years.</p>
-    <div class="timeline-stats"></div>
-    <div class="chart-wrap timeline-wrap">
-      <svg class="plan-timeline" data-timeline="Prospective" role="img" aria-label="Prospective timeline (placeholder)"></svg>
-    </div>
-  </section>
+  <!-- Last part: pinned while scrolling; each stretch of scroll advances
+       "See the Court at the end of" one step (Today through 2049) -->
+  <div class="term-scroll">
+  <div class="term-sticky">
+      <!-- Parallel timelines for Prospective and Delayed Phase-in -->
+      <section class="plan-section">
+        <p class="plan-intro" id="limitsIntro">The implementation of <strong>Prospective</strong> and <strong>Delayed Phase-in</strong> depends on when current justices want to retire. Set year of retirement, age, or tenure for current justices below. In the <strong>Prospective</strong> plan, when current justices retire affects the size of the court; in the <strong>Delayed Phase-in</strong>, it affects the schedule of new appointments.</p>
+        <fieldset class="justice-limits" aria-labelledby="limitsIntro">
+          <table class="limits-table">
+            <thead>
+              <tr><th>Justice</th><th>Year of retirement</th><th>Age at retirement</th><th>Tenure at retirement</th></tr>
+            </thead>
+            <tbody id="justiceLimits"></tbody>
+          </table>
+        </fieldset>
+        <!-- Term buttons, copied from index.html -->
+        <div class="term-timeline">
+          <p class="term-timeline-label" id="termTimelineLabel">See the Court at the end of:</p>
+          <div class="term-buttons" role="group" aria-labelledby="termTimelineLabel">
+            <button type="button" class="is-active" aria-pressed="true" data-terms="-1">Today</button>
+            <button type="button" aria-pressed="false" data-terms="0">Current presidential term (2029)</button>
+            <button type="button" aria-pressed="false" data-terms="1">Next term (2033)</button>
+            <button type="button" aria-pressed="false" data-terms="2">2037</button>
+            <button type="button" aria-pressed="false" data-terms="3">2041</button>
+            <button type="button" aria-pressed="false" data-terms="4">2045</button>
+            <button type="button" aria-pressed="false" data-terms="5">2049</button>
+          </div>
+        </div>
+        <h2 class="graphic-title">Prospective</h2>
+        <p class="graphic-deck">Current justices retire when they want to. Regularized appointments start right away. All new justices retire after 18 years.</p>
+        <div class="timeline-stats"></div>
+        <div class="chart-wrap timeline-wrap">
+          <svg class="plan-timeline" data-timeline="Prospective" role="img" aria-label="Prospective timeline (placeholder)"></svg>
+        </div>
+      </section>
 
-  <section class="plan-section">
-    <h2 class="graphic-title">Delayed Phase-in</h2>
-    <p class="graphic-deck">Current justices retire when they want to. Delay the introduction of regularized appointments to when current justices retire. All new justices retire after 18 years.</p>
-    <div class="timeline-stats"></div>
-    <div class="chart-wrap timeline-wrap">
-      <svg class="plan-timeline" data-timeline="Delayed Phase-in" role="img" aria-label="Delayed Phase-in timeline (placeholder)"></svg>
-    </div>
-  </section>
+      <section class="plan-section">
+        <h2 class="graphic-title">Delayed Phase-in</h2>
+        <p class="graphic-deck">Current justices retire when they want to. Delay the introduction of regularized appointments to when current justices retire. All new justices retire after 18 years.</p>
+        <div class="timeline-stats"></div>
+        <div class="chart-wrap timeline-wrap">
+          <svg class="plan-timeline" data-timeline="Delayed Phase-in" role="img" aria-label="Delayed Phase-in timeline (placeholder)"></svg>
+        </div>
+      </section>
 
-  <!-- Closing rule under everything -->
-  <section class="plan-section page-end" aria-hidden="true"></section>
+      <!-- Closing rule under everything -->
+      <section class="plan-section page-end" aria-hidden="true"></section>
+  </div>
+  </div>
   </div>
 
   <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
@@ -1500,13 +1527,42 @@
       return banner ? banner.offsetHeight : 0;
     }
 
+    // Scroll distance for each "See the Court at the end of" step
+    const TERM_STEP_PX = () => Math.round(window.innerHeight * 0.4);
+    const TERM_STEPS = 7; // Today, 2029, 2033, 2037, 2041, 2045, 2049
+
+    // Where the pinned block sits: just below the banner, or higher if it is
+    // taller than the window (so its bottom stays visible). The wrapper is
+    // tall enough that each step gets the same scroll distance before the
+    // page ends.
+    function termStickyTop() {
+      const sticky = document.querySelector(".term-sticky");
+      const fit = window.innerHeight - sticky.offsetHeight - 12;
+      // Never slide under the banner; on very short windows the bottom is cut
+      return Math.max(bannerHeight(), Math.min(bannerHeight() + 12, fit));
+    }
+
     function updatePlansLayout() {
-      const plans = document.querySelector(".plans");
-      const sections = [...plans.querySelectorAll(".plan-section")];
-      const first = sections[0].getBoundingClientRect();
-      const last = sections[sections.length - 1].getBoundingClientRect();
-      const room = window.innerHeight - bannerHeight() - (last.bottom - first.top) - 12;
-      plans.style.paddingBottom = `${Math.max(0, room)}px`;
+      const wrap = document.querySelector(".term-scroll");
+      const sticky = wrap.querySelector(".term-sticky");
+      const top = termStickyTop();
+      document.documentElement.style.setProperty("--term-sticky-top", `${top}px`);
+      const slack = Math.max(0, window.innerHeight - top - sticky.offsetHeight);
+      wrap.style.height = `${sticky.offsetHeight + TERM_STEPS * TERM_STEP_PX() + slack}px`;
+    }
+
+    // Step for the current scroll position: 0 (Today) through 6 (2049)
+    function termStepFromScroll() {
+      const wrap = document.querySelector(".term-scroll");
+      const travelled = termStickyTop() - wrap.getBoundingClientRect().top;
+      return Math.max(0, Math.min(TERM_STEPS - 1, Math.floor(travelled / TERM_STEP_PX())));
+    }
+
+    // Scroll position that shows a given step (its middle)
+    function scrollForTermStep(step) {
+      const wrap = document.querySelector(".term-scroll");
+      const wrapTop = wrap.getBoundingClientRect().top + window.scrollY;
+      return wrapTop - termStickyTop() + (step + 0.5) * TERM_STEP_PX();
     }
 
     // ---------- Term buttons (copied from index.html) ----------
@@ -1515,21 +1571,51 @@
 
     function setupTermTimeline(onChange) {
       const buttons = [...document.querySelectorAll(".term-buttons button")];
+
+      // Selected button yellow; earlier terms grey
+      const select = terms => {
+        if (terms === termsAdded) return;
+        termsAdded = terms;
+        buttons.forEach(b => {
+          const active = Number(b.dataset.terms) === termsAdded;
+          b.classList.toggle("is-past", Number(b.dataset.terms) < termsAdded);
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active);
+        });
+        onChange(termsAdded);
+      };
+
+      // Clicking a button scrolls to its step; scrolling selects the step.
+      // While a click's smooth scroll is under way, the steps it passes
+      // are not selected.
+      let scrollTarget = null;
+      let unlockTimer = null;
       buttons.forEach(button => {
         button.addEventListener("click", () => {
           const terms = Number(button.dataset.terms);
-          if (terms === termsAdded) return;
-          termsAdded = terms;
-          // Selected button black; earlier terms grey
-          buttons.forEach(b => {
-            const active = Number(b.dataset.terms) === termsAdded;
-            b.classList.toggle("is-past", Number(b.dataset.terms) < termsAdded);
-            b.classList.toggle("is-active", active);
-            b.setAttribute("aria-pressed", active);
-          });
-          onChange(termsAdded);
+          scrollTarget = Math.round(scrollForTermStep(terms + 1));
+          clearTimeout(unlockTimer);
+          unlockTimer = setTimeout(() => { scrollTarget = null; }, 1500);
+          window.scrollTo({ top: scrollTarget, behavior: REDUCED_MOTION.matches ? "auto" : "smooth" });
+          select(terms);
         });
       });
+
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          if (scrollTarget !== null) {
+            if (Math.abs(window.scrollY - scrollTarget) > 2) return;
+            scrollTarget = null;
+          }
+          select(termStepFromScroll() - 1);
+        });
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
     }
 
     // ---------- Court under each plan (same rules as index.html) ----------
