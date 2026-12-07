@@ -81,6 +81,20 @@
       color: #005daa;
     }
 
+    /* Temporary notice, stays pinned to the top while scrolling (same as index.html) */
+    .test-banner {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 8px 16px;
+      background: #d0021b;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+    }
+
     /* ---------- Intro ---------- */
 
     .intro {
@@ -280,6 +294,14 @@
       line-height: 1.5;
     }
 
+    /* Black rule at the end of the page, same weight as the section headings' */
+    .page-end {
+      /* Same width as the text above (the sections' 16px side padding excluded) */
+      width: min(calc(var(--page-width) - 32px), calc(100% - 32px));
+      padding: 0;
+      border-top: 3px solid #000000;
+    }
+
     .plan-section:last-of-type {
       margin-bottom: 0;
     }
@@ -337,7 +359,8 @@
     /* Chart pinned while the cards scroll over it */
     .scrolly-graphic {
       position: sticky;
-      top: 0;
+      /* Pinned just below the test banner (height set from the script) */
+      top: var(--banner-height, 0px);
       align-self: start;
       padding-top: 12px;
       background: var(--chart-background);
@@ -641,6 +664,7 @@
   </style>
 </head>
 <body>
+  <div class="test-banner" role="note">This is a test.</div>
   <section class="intro">
     <p>…But at its core, this reform has two components that work in tandem: restructuring life tenure for justices into two phases (active service and senior service) and regularizing appointments so that there are two vacancies per four-year presidential term.</p>
   </section>
@@ -807,6 +831,9 @@
       <svg class="plan-timeline" data-timeline="Delayed Phase-in" role="img" aria-label="Delayed Phase-in timeline (placeholder)"></svg>
     </div>
   </section>
+
+  <!-- Closing rule under everything -->
+  <section class="plan-section page-end" aria-hidden="true"></section>
   </div>
 
   <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
@@ -1107,6 +1134,7 @@
     }
 
     function renderChart(chart, animate = false) {
+      document.documentElement.style.setProperty("--banner-height", `${bannerHeight()}px`);
       const step = STEPS[chart.step];
       const svg = document.getElementById(chart.svgId);
       // Element ids inside this chart (clip, patterns) must be unique on the page
@@ -1467,12 +1495,17 @@
     // Bottom space so the page can scroll until the "Prospective and Delayed
     // Phase-in depend on..." sentence reaches the top, with the Retroactive
     // chart scrolled out of view above it
+    function bannerHeight() {
+      const banner = document.querySelector(".test-banner");
+      return banner ? banner.offsetHeight : 0;
+    }
+
     function updatePlansLayout() {
       const plans = document.querySelector(".plans");
       const sections = [...plans.querySelectorAll(".plan-section")];
       const first = sections[0].getBoundingClientRect();
       const last = sections[sections.length - 1].getBoundingClientRect();
-      const room = window.innerHeight - (last.bottom - first.top) - 12;
+      const room = window.innerHeight - bannerHeight() - (last.bottom - first.top) - 12;
       plans.style.paddingBottom = `${Math.max(0, room)}px`;
     }
 
