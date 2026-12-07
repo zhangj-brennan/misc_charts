@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Active/Senior Justice Model</title>
+  <style>
+    @font-face {
+      font-family: "Benton Sans";
+      src: url("Benton Sans/Benton Sans Regular.otf") format("opentype");
+      font-weight: 400;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: "Benton Sans";
+      src: url("Benton Sans/Benton Sans Italic.otf") format("opentype");
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    @font-face {
+      font-family: "Benton Sans";
+      src: url("Benton Sans/Benton Sans Medium.otf") format("opentype");
+      font-weight: 500;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: "Benton Sans";
+      src: url("Benton Sans/Benton Sans Bold.otf") format("opentype");
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: "Benton Sans";
+      src: url("Benton Sans/Benton Sans Black.otf") format("opentype");
+      font-weight: 900;
+      font-style: normal;
+    }
+
+    :root {
+      --chart-text: #000000;
+      --chart-grid: #d9d9d9;
+      --chart-baseline: #000000;
+      --chart-accent: #000000;
+      --chart-highlight: #fff200;
+      --chart-background: #ffffff;
+      --chart-tooltip-background: #ffffff;
+      --chart-border: #000000;
+      /* Used by the limit controls copied from index.html */
+      --control-color: #000000;
+      --red: #d7191c;
+      --blue: #2166ac;
+      --page-width: 880px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--chart-background);
+      color: var(--chart-text);
+      font-family: var(
+        --ff-bcj-sans,
+        "Benton Sans",
+        "Helvetica Neue",
+        Helvetica,
+        Arial,
+        sans-serif
+      );
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      text-decoration: none;
+      color: #005daa;
+    }
+
+    /* ---------- Intro ---------- */
+
+    .intro {
+      min-height: 70vh;
+      display: flex;
+      align-items: center;
+      width: min(var(--page-width), 100%);
+      margin: 0 auto;
+      padding: 48px 16px;
+    }
+
+    .intro p {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.5;
+    }
+
+    /* ---------- Section header ---------- */
+
+    .section-head {
+      width: min(var(--page-width), 100%);
+      margin: 0 auto;
+      padding: 8px 16px 0;
+    }
+
+
+    /* Short sections: a title and a line of text */
+    .plan-section {
+      width: min(var(--page-width), 100%);
+      margin: 24px auto 0;
+      padding: 0 16px;
+    }
+
+    /* Timelines run the full width of the section */
+    .timeline-wrap {
+      margin-top: 4px;
+      padding: 0;
+    }
+
+    .plan-timeline {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .timeline-line {
+      stroke: #000000;
+      stroke-width: 3;
+    }
+
+    .timeline-line.red { stroke: var(--red); }
+    .timeline-line.blue { stroke: var(--blue); }
+    .timeline-line.future { stroke: #bfbfbf; }
+
+    .timeline-dot {
+      fill: #000000;
+    }
+
+    /* New appointments grey; justices who have retired or been replaced faded */
+    .timeline-dot.new { fill: #8c8c8c; }
+    .timeline-dot.out { fill-opacity: 0.3; }
+
+    /* Median tenure and Court size, above each timeline */
+    .timeline-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin: 8px 0 0;
+      font-size: 13px;
+    }
+
+    .timeline-stats p {
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .timeline-tick {
+      stroke: #000000;
+      stroke-width: 1;
+    }
+
+    /* Term buttons, copied from index.html */
+    .term-timeline {
+      margin: 24px 0 24px;
+    }
+
+    .term-timeline-label {
+      margin: 0 0 6px;
+      color: #000000;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .term-buttons {
+      display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
+      border: 1px solid var(--control-color);
+    }
+
+    .term-buttons button {
+      flex: 0 0 auto;
+      padding: 2px 10px;
+      white-space: nowrap;
+      line-height: 1.2;
+      border: 0;
+      background: var(--chart-background);
+      color: var(--control-color);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .term-buttons button + button {
+      border-left: 1px solid var(--control-color);
+    }
+
+    /* Terms before the selected one */
+    .term-buttons button.is-past {
+      background: #d9d9d9;
+    }
+
+    .term-buttons button.is-active {
+      background: var(--control-color);
+      color: #ffffff;
+    }
+
+    .term-buttons button:focus-visible {
+      outline: 2px solid #000000;
+      outline-offset: -4px;
+    }
+
+    /* Tenure limit controls, copied from index.html */
+    .justice-limits {
+      margin: 0 0 20px;
+      padding: 0;
+      border: 0;
+    }
+
+    .justice-limits legend {
+      margin: 0 0 6px;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    /* One row per justice: name, year dropdown, age and tenure at retirement */
+    .limits-table {
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .limits-table th,
+    .limits-table td {
+      padding: 3px 20px 3px 0;
+      border-bottom: 1px solid var(--chart-grid);
+      text-align: left;
+      vertical-align: bottom;
+    }
+
+    .limits-table th {
+      border-bottom-color: #000000;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .limit-row select {
+      padding: 1px 2px;
+      border: 0;
+      border-radius: 0;
+      background: var(--chart-background);
+      color: var(--control-color);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+    }
+
+    .limit-row select:focus-visible {
+      outline: 2px solid #000000;
+      outline-offset: 1px;
+    }
+
+    .limit-row.is-retired select {
+      color: #a6a6a6;
+    }
+
+    /* Justice already past their limit: still adjustable, but greyed out */
+    .limit-row.is-retired {
+      color: #a6a6a6;
+    }
+
+    .plan-intro {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .plan-section:last-of-type {
+      margin-bottom: 0;
+    }
+
+    /* Space between the first chart and the next section */
+    .section-head-spaced {
+      margin-top: 80px;
+    }
+
+    .section-head-inner {
+      padding-top: 8px;
+      border-top: 3px solid #000000;
+    }
+
+    .section-title {
+      margin: 0 0 7px;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .section-body {
+      margin: 0 0 24px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .section-body sup {
+      font-size: 0.7em;
+      line-height: 0;
+    }
+
+    /* ---------- Scrolly ---------- */
+
+    .scrolly {
+      position: relative;
+      width: min(var(--page-width), 100%);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Chart and boxes share one grid cell, so the section ends where the
+       boxes end and the chart's own height leaves no blank space below it */
+    .scrolly {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .scrolly-graphic,
+    .scrolly-steps {
+      grid-area: 1 / 1;
+    }
+
+    /* Chart pinned while the cards scroll over it */
+    .scrolly-graphic {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      padding-top: 12px;
+      background: var(--chart-background);
+    }
+
+    .scrolly-steps {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .step {
+      min-height: 90vh;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    /* After the last box, room equal to the chart's height: the chart stays
+       pinned until that box has scrolled off the top, then the next heading
+       follows right below it. --graphic-height is set from the script. */
+    .step:last-child {
+      margin-bottom: var(--graphic-height, 100vh);
+    }
+
+    .step-card {
+      width: min(440px, 100%);
+      padding: 14px 16px;
+      border: 1px solid #000000;
+      background: var(--chart-background);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+      font-size: 16px;
+      line-height: 1.45;
+      pointer-events: auto;
+      opacity: 0.9;
+      transition: opacity 250ms ease;
+    }
+
+    .step.is-active .step-card {
+      opacity: 1;
+    }
+
+    .step-card p {
+      margin: 0;
+    }
+
+    .step-table {
+      width: 100%;
+      margin-top: 10px;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .step-table th,
+    .step-table td {
+      padding: 3px 0;
+      border-bottom: 1px solid var(--chart-grid);
+      text-align: right;
+    }
+
+    .step-table th:first-child,
+    .step-table td:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+
+    .step-table th {
+      padding-left: 8px;
+      vertical-align: bottom;
+      border-bottom-color: #000000;
+      font-weight: 700;
+    }
+
+    .step-card p + p {
+      margin-top: 8px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      margin: 0 0 8px;
+      padding: 0;
+      list-style: none;
+      font-size: 12px;
+    }
+
+    .chart-legend li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+    }
+
+    .legend-symbol {
+      width: 10px;
+      height: 10px;
+      background: #000000;
+    }
+
+    .legend-symbol.circle { border-radius: 50%; }
+    .legend-symbol.diamond { width: 9px; height: 9px; transform: rotate(45deg); }
+
+    /* Same light diagonal hatch as the chart zones */
+    .legend-swatch.red {
+      background: repeating-linear-gradient(-45deg, rgba(215, 25, 28, 0.5) 0 1px, transparent 1px 5px);
+    }
+    .legend-swatch.blue {
+      background: repeating-linear-gradient(-45deg, rgba(33, 102, 172, 0.5) 0 1px, transparent 1px 5px);
+    }
+
+    .graphic-title {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .graphic-deck {
+      margin: 0 0 8px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    /* Narrow screens: smaller type */
+    @media (max-width: 640px) {
+      .intro p {
+        font-size: 18px;
+      }
+
+      .section-title {
+        font-size: 22px;
+      }
+    }
+
+    /* ---------- Chart (matches the 18-year term-limits page) ---------- */
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      /* Extra room on both sides of the chart */
+      padding: 0 20px;
+    }
+
+    .tenure-chart {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .axis-label,
+    .tick-label,
+    .justice-label,
+    .term-label {
+      font-family: var(--ff-bcj-sans, "Benton Sans", sans-serif);
+      fill: #000000;
+    }
+
+    .axis-label {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tick-label {
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .tick-label.year-label {
+      font-size: 9px;
+    }
+
+    .justice-label {
+      font-size: 12px;
+      font-weight: 400;
+      pointer-events: none;
+      stroke: #ffffff;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      paint-order: stroke;
+    }
+
+    .term-band {
+      fill: transparent;
+    }
+
+    .term-label.future {
+      fill: #737373;
+    }
+
+    .term-line {
+      stroke: #000000;
+      stroke-width: 0.5;
+    }
+
+    .term-label {
+      font-size: 11px;
+      font-weight: 400;
+      pointer-events: none;
+    }
+
+    .grid-line {
+      stroke: var(--chart-grid);
+      stroke-width: 1;
+      shape-rendering: crispEdges;
+    }
+
+    .baseline {
+      stroke: var(--chart-baseline);
+      stroke-width: 1;
+      shape-rendering: crispEdges;
+    }
+
+    .justice-dot {
+      fill: #000000;
+      stroke: none;
+      cursor: pointer;
+    }
+
+    /* Presidency zones, tinted by party */
+    .term-zone { pointer-events: none; }
+    /* Zones are filled with light red or blue diagonal hatch patterns, defined in the script */
+
+    .status-square {
+      fill: #000000;
+      pointer-events: none;
+    }
+
+    .tenure-line {
+      stroke: #000000;
+      stroke-width: 2;
+      pointer-events: none;
+    }
+
+    .today-line {
+      stroke: #000000;
+      stroke-width: 0.75;
+      stroke-dasharray: 4 3;
+    }
+
+    .today-label {
+      font-family: var(--ff-bcj-sans, "Benton Sans", sans-serif);
+      font-size: 11px;
+      font-weight: 400;
+      fill: #000000;
+      pointer-events: none;
+      stroke: #ffffff;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+      paint-order: stroke;
+    }
+
+    /* New appointments */
+    .justice-dot.new { fill: #8c8c8c; }
+
+    /* Lines of justices who have gone senior */
+    .tenure-line.retired { stroke: #a6a6a6; }
+
+    /* Justices outside the highlighted group */
+    .justice-dot.dimmed { fill-opacity: 0.2; }
+    .justice-label.dimmed { fill: #a6a6a6; }
+
+    .justice-dot:hover,
+    .justice-dot:focus {
+      fill: #ffd200;
+      stroke: #000000;
+      outline: none;
+    }
+
+    .chart-tooltip {
+      position: fixed;
+      z-index: 20;
+      width: max-content;
+      max-width: min(270px, calc(100vw - 28px));
+      padding: 8px 10px;
+      border: 1px solid var(--chart-border);
+      background: var(--chart-tooltip-background);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+      color: #000000;
+      font-size: 12px;
+      line-height: 1.35;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, calc(-100% - 11px));
+      transition: opacity 100ms ease;
+    }
+
+    .chart-tooltip strong {
+      display: block;
+      margin: 0 0 2px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+  </style>
+</head>
+<body>
+  <section class="intro">
+    <p>…But at its core, this reform has two components that work in tandem: restructuring life tenure for justices into two phases (active service and senior service) and regularizing appointments so that there are two vacancies per four-year presidential term.</p>
+  </section>
+
+  <header class="section-head">
+    <div class="section-head-inner">
+      <h1 class="section-title">The Active/Senior Justice Model</h1>
+    </div>
+  </header>
+
+  <section class="scrolly" data-chart="senior">
+    <div class="scrolly-graphic">
+      <h2 class="graphic-title" id="graphicTitle">Senior status schedule for current court</h2>
+      <p class="graphic-deck" id="graphicDeck">Years of service and year of appointment</p>
+      <ul class="chart-legend">
+        <li><span class="legend-symbol circle" aria-hidden="true"></span>Date of appointment</li>
+        <li><span class="legend-symbol diamond" aria-hidden="true"></span>Date of qualifying for Senior Status</li>
+        <li><span class="legend-swatch red" aria-hidden="true"></span>Appointed by a Republican president</li>
+        <li><span class="legend-swatch blue" aria-hidden="true"></span>Appointed by a Democratic president</li>
+      </ul>
+      <div class="chart-wrap">
+        <svg id="scrollyChart" class="tenure-chart" role="img" aria-label="Current Supreme Court justices by date of appointment and years of service"></svg>
+      </div>
+    </div>
+
+    <div class="scrolly-steps">
+      <!-- Add more steps here; each data-step name must match a key in STEPS below -->
+      <div class="step" data-step="eligibility">
+        <div class="step-card">
+          <p>Under federal law, judges, including Supreme Court justices, who reach age 65 with 15 years of service, or who otherwise qualify on the basis of their age and years of service, become eligible to either retire from their judicial office or retire from active service.</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="qualify">
+        <div class="step-card">
+          <p>Active justices tenure range from <span id="tenureMin">#</span> to <span id="tenureMax">#</span> and ages range from <span id="ageMin">#</span> to <span id="ageMax">#</span></p>
+          <p><span id="qualifyCount">#</span> Justices currently qualify to be senior justices.</p>
+          <table class="step-table">
+            <thead><tr><th>Justice</th><th>Age</th><th>Tenure</th><th>Year qualifying for senior status</th></tr></thead>
+            <tbody id="qualifyList"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step" data-step="until-kavanaugh">
+        <div class="step-card">
+          <p>In <span data-years-until="Brett Kavanaugh">#</span> years Justice Brett Kavanaugh will qualify, he will be <span data-age-at-qualify="Brett Kavanaugh">#</span> years old and have served <span data-service-at-qualify="Brett Kavanaugh">#</span> years</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="until-gorsuch">
+        <div class="step-card">
+          <p>In <span data-years-until="Neil Gorsuch">#</span> years Justice Neil Gorsuch will qualify, he will be <span data-age-at-qualify="Neil Gorsuch">#</span> years old and have served <span data-service-at-qualify="Neil Gorsuch">#</span> years</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="until-jackson-barrett">
+        <div class="step-card">
+          <p>In <span data-years-until="Ketanji Brown Jackson">#</span> years Justices Ketanji Brown Jackson and Amy Coney Barrett will qualify. Jackson will be <span data-age-at-qualify="Ketanji Brown Jackson">#</span> years old and have served <span data-service-at-qualify="Ketanji Brown Jackson">#</span> years; Barrett will be <span data-age-at-qualify="Amy Coney Barrett">#</span> years old and have served <span data-service-at-qualify="Amy Coney Barrett">#</span> years</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <header class="section-head section-head-spaced">
+    <div class="section-head-inner">
+      <h2 class="section-title">Regularizing Appointments: Two per Presidential Term</h2>
+      <p class="section-body">There are various ways that Congress could implement the transition from the current system to an active/senior justice model with regularized appointments.<sup>137</sup></p>
+    </div>
+  </header>
+
+  <!-- Retroactive scrolly, then Prospective and Delayed Phase-in -->
+  <div class="plans">
+  <section class="scrolly" data-chart="appointments">
+    <div class="scrolly-graphic">
+      <h2 class="graphic-title">Retroactive</h2>
+      <p class="graphic-deck">Current justices retire when a new appointment occurs. All new justices retire after 18 years.</p>
+      <ul class="chart-legend">
+        <li><span class="legend-symbol circle" aria-hidden="true"></span>Date of appointment</li>
+        <li><span class="legend-swatch red" aria-hidden="true"></span>Appointed by a Republican president</li>
+        <li><span class="legend-swatch blue" aria-hidden="true"></span>Appointed by a Democratic president</li>
+      </ul>
+      <div class="chart-wrap">
+        <svg id="appointmentsChart" class="tenure-chart" role="img" aria-label="Retroactive plan: Supreme Court justices by date of appointment and years of service"></svg>
+      </div>
+    </div>
+
+    <div class="scrolly-steps">
+      <div class="step" data-step="retroactive-0">
+        <div class="step-card">
+          <p data-retroactive="0">#</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="retroactive-1">
+        <div class="step-card">
+          <p data-retroactive="1">#</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="retroactive-2">
+        <div class="step-card">
+          <p data-retroactive="2">#</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="retroactive-3">
+        <div class="step-card">
+          <p data-retroactive="3">#</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="retroactive-4">
+        <div class="step-card">
+          <p data-retroactive="4">#</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="retroactive-5">
+        <div class="step-card">
+          <p>By the next presidential term, 2045 - 2049, all current justices will have left the court.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Parallel timelines for Prospective and Delayed Phase-in -->
+  <section class="plan-section">
+    <p class="plan-intro" id="limitsIntro"><strong>Prospective</strong> and <strong>Delayed Phase-in</strong> depend on when current justices want to retire. Set year of retirement, age, or tenure for current justices to control new <strong>Prospective</strong> and <strong>Delayed Phase-in</strong> appointments:</p>
+    <fieldset class="justice-limits" aria-labelledby="limitsIntro">
+      <table class="limits-table">
+        <thead>
+          <tr><th>Justice</th><th>Year of retirement</th><th>Age at retirement</th><th>Tenure at retirement</th></tr>
+        </thead>
+        <tbody id="justiceLimits"></tbody>
+      </table>
+    </fieldset>
+    <!-- Term buttons, copied from index.html -->
+    <div class="term-timeline">
+      <p class="term-timeline-label" id="termTimelineLabel">See the Court at the end of:</p>
+      <div class="term-buttons" role="group" aria-labelledby="termTimelineLabel">
+        <button type="button" class="is-active" aria-pressed="true" data-terms="-1">Today</button>
+        <button type="button" aria-pressed="false" data-terms="0">Current presidential term (2029)</button>
+        <button type="button" aria-pressed="false" data-terms="1">Next term (2033)</button>
+        <button type="button" aria-pressed="false" data-terms="2">2037</button>
+        <button type="button" aria-pressed="false" data-terms="3">2041</button>
+        <button type="button" aria-pressed="false" data-terms="4">2045</button>
+        <button type="button" aria-pressed="false" data-terms="5">2049</button>
+      </div>
+    </div>
+    <h2 class="graphic-title">Prospective</h2>
+    <p class="graphic-deck">Current justices retire when they want to. Regularized appointments start right away. All new justices retire after 18 years.</p>
+    <div class="timeline-stats"></div>
+    <div class="chart-wrap timeline-wrap">
+      <svg class="plan-timeline" data-timeline="Prospective" role="img" aria-label="Prospective timeline (placeholder)"></svg>
+    </div>
+  </section>
+
+  <section class="plan-section">
+    <h2 class="graphic-title">Delayed Phase-in</h2>
+    <p class="graphic-deck">Current justices retire when they want to. Delay the introduction of regularized appointments to when current justices retire. All new justices retire after 18 years.</p>
+    <div class="timeline-stats"></div>
+    <div class="chart-wrap timeline-wrap">
+      <svg class="plan-timeline" data-timeline="Delayed Phase-in" role="img" aria-label="Delayed Phase-in timeline (placeholder)"></svg>
+    </div>
+  </section>
+  </div>
+
+  <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
+
+  <script>
+    const CSV_FILE = "data.csv";
+    const BIRTH_YEARS_FILE = "birth_years.csv";
+    const MS_PER_YEAR = 365.2425 * 24 * 60 * 60 * 1000;
+    const TODAY = new Date();
+
+    // Presidential terms, drawn as the x axis (current term to its scheduled end)
+    const PRESIDENTS = [
+      { name: "George H.W. Bush", party: "R", short: "Bush", start: new Date(1989, 0, 20), end: new Date(1993, 0, 20) },
+      { name: "Bill Clinton", party: "D", short: "Clinton", start: new Date(1993, 0, 20), end: new Date(2001, 0, 20) },
+      { name: "George W. Bush", party: "R", short: "Bush", start: new Date(2001, 0, 20), end: new Date(2009, 0, 20) },
+      { name: "Barack Obama", party: "D", short: "Obama", start: new Date(2009, 0, 20), end: new Date(2017, 0, 20) },
+      { name: "Donald Trump", party: "R", short: "Trump", start: new Date(2017, 0, 20), end: new Date(2021, 0, 20) },
+      { name: "Joe Biden", party: "D", short: "Biden", start: new Date(2021, 0, 20), end: new Date(2025, 0, 20) },
+      { name: "Donald Trump", party: "R", short: "Trump", start: new Date(2025, 0, 20), end: new Date(2029, 0, 20) }
+    ];
+
+    const LABEL_LEFT = new Set(["John Roberts"]);
+
+    // One entry per scroll step: chart title, deck, and the view to draw.
+    // Later steps can add fields (e.g. highlight senior-eligible justices).
+    const STEPS = {
+      today: {
+        title: "Senior status schedule for current court",
+        deck: "Years of service and year of appointment",
+        end: TODAY
+      },
+      // Box 2: same view as box 1 for now
+      eligibility: {
+        title: "Senior status schedule for current court",
+        deck: "Years of service and year of appointment",
+        end: TODAY
+      },
+      // Box 3: justices who qualify stay dark, the rest fade
+      qualify: {
+        title: "Senior status schedule for current court",
+        deck: "Years of service and year of appointment",
+        end: TODAY,
+        highlight: qualifies,
+        // Line from each qualifying justice's appointment across to today
+        // Square marks the date each one qualified
+        lines: data => data.filter(d => qualifies(d, TODAY)).map(d => ({ d, to: TODAY, mark: qualifyDate(d) }))
+      }
+    };
+
+    // Second section chart: every justice's line runs to today, no diamonds
+    STEPS.allToToday = {
+      end: TODAY,
+      lines: data => data.map(d => ({ d, to: TODAY, mark: null }))
+    };
+
+    // Retroactive, one box per presidential term (2025-2029 through 2045-2049).
+    // Two new justices per term, appointed in July of the term's first and
+    // third years, starting with the current term. Each appointment retires
+    // the longest-serving active justice, so the active Court stays at 9.
+    // New justices also retire after 18 years (in practice that is when the
+    // rotation reaches them). Lines run from appointment to the end of the
+    // term shown, or to the date the justice retires.
+    const NEW_JUSTICE_TERM = 18;
+    const RETROACTIVE_TERMS = 5;
+    const CURRENT_TERM_START = PRESIDENTS[PRESIDENTS.length - 1].start.getFullYear();
+
+    function termStart(k) {
+      return new Date(CURRENT_TERM_START + 4 * k, 0, 20);
+    }
+
+    function termEnd(k) {
+      return new Date(PRESIDENTS[PRESIDENTS.length - 1].end.getFullYear() + 4 * k, 0, 20);
+    }
+
+    // Everyone on the Court through the end of term k, with retirement dates
+    // set by appointments made up to then
+    function retroactiveData(current, termsAdded) {
+      const end = termEnd(termsAdded);
+      const court = current.map(d => ({ ...d, retire: null }));
+      for (let term = 0; term <= termsAdded; term++) {
+        [0, 2].forEach(offset => {
+          const start = new Date(CURRENT_TERM_START + 4 * term + offset, 6, 1);
+          if (start > end) return;
+          const active = court
+            .filter(d => !d.retire || d.retire > start)
+            .sort((a, b) => a.start - b.start);
+          const longest = active[0];
+          if (longest && (!longest.retire || start < longest.retire)) longest.retire = start;
+          court.push({
+            name: `New justice ${court.filter(d => d.isNew).length + 1}`, label: "", isNew: true, start,
+            retire: new Date(start.getTime() + NEW_JUSTICE_TERM * MS_PER_YEAR)
+          });
+        });
+      }
+      return court;
+    }
+
+    // "A", "A and B", "A, B, and C"
+    function joinList(items) {
+      if (items.length < 3) return items.join(" and ");
+      return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+    }
+
+    // Retroactive boxes: who retires and how many are appointed during each
+    // term, and the number of active justices at its end.
+    // New justices are named by appointment year, e.g. "New justice 1 (2025)".
+    function fillRetroactiveBoxes() {
+      document.querySelectorAll("[data-retroactive]").forEach(el => {
+        const k = Number(el.dataset.retroactive);
+        const from = termStart(k);
+        const end = termEnd(k);
+        const inTerm = date => date && date > from && date <= end;
+        const court = retroactiveData(justices, k);
+        const retiring = court.filter(d => inTerm(d.retire)).sort((a, b) => a.retire - b.retire);
+        const appointed = court.filter(d => d.isNew && inTerm(d.start)).length;
+        const active = court.filter(d => !d.retire || d.retire > end).length;
+        const names = joinList(retiring.map(d => d.isNew ? `${d.name} (${d.start.getFullYear()})` : d.name));
+        const span = `${from.getFullYear()} - ${end.getFullYear()}`;
+        const lead = k === 0
+          ? `The retroactive implementation decides when existing justices retire. Between ${span}`
+          : `In the next presidential term, ${span}`;
+        const size = active === 9 ? "remain at 9" : `become ${active}`;
+        el.textContent = `${lead}, ${names} will retire, and ${appointed} new justice${appointed === 1 ? "" : "s"} will be appointed. Court size will ${size}.`;
+      });
+    }
+
+    for (let k = 0; k <= RETROACTIVE_TERMS; k++) {
+      const end = termEnd(k);
+      STEPS[`retroactive-${k}`] = {
+        end,
+        extraTerms: k,
+        data: current => retroactiveData(current, k),
+        lines: data => data.map(d => ({ d, to: d.retired ? d.retire : end, mark: null }))
+      };
+    }
+
+    // Boxes 4-6, in the order justices qualify; Jackson and Barrett share a box.
+    // Each box adds its justices to the dark group, so by the last all nine are dark.
+    // extraTerms: future presidential terms added to the x axis (kept for later boxes).
+    // lineTo: justices whose line runs from appointment to the date they qualify.
+    // Lines and added terms from earlier boxes stay on for the boxes after them.
+    const UPCOMING = [
+      { step: "until-kavanaugh", names: ["Brett Kavanaugh"], extraTerms: 1, lineTo: ["Brett Kavanaugh"] },
+      // Gorsuch qualifies in 2032, inside the term already added
+      { step: "until-gorsuch", names: ["Neil Gorsuch"], extraTerms: 1, lineTo: ["Neil Gorsuch"] },
+      // Jackson and Barrett qualify in 2035: add a second future term (2033-2037)
+      { step: "until-jackson-barrett", names: ["Ketanji Brown Jackson", "Amy Coney Barrett"], extraTerms: 2, lineTo: ["Ketanji Brown Jackson", "Amy Coney Barrett"] }
+    ];
+    UPCOMING.forEach(({ step }, i) => {
+      const sofar = UPCOMING.slice(0, i + 1);
+      const shown = sofar.flatMap(u => u.names);
+      const lineTo = sofar.flatMap(u => u.lineTo || []);
+      STEPS[step] = {
+        title: "Senior status schedule for current court",
+        deck: "Years of service and year of appointment",
+        end: TODAY,
+        extraTerms: Math.max(0, ...sofar.map(u => u.extraTerms || 0)),
+        highlight: (d, end) => qualifies(d, end) || shown.includes(d.name),
+        lines: data => [
+          ...STEPS.qualify.lines(data),
+          ...data.filter(d => lineTo.includes(d.name)).map(d => ({ d, to: qualifyDate(d) }))
+        ]
+      };
+    });
+
+    // Year a justice first qualifies: turns 65 (by birth year) or reaches 15 years of service
+    // Birthdays are taken as July 1, since only birth years are known
+    function qualifyDate(d) {
+      const fifteen = new Date(d.start.getTime() + 15 * MS_PER_YEAR);
+      if (!d.birthYear) return fifteen;
+      const turns65 = new Date(d.birthYear + 65, 6, 1);
+      return turns65 < fifteen ? turns65 : fifteen;
+    }
+
+    function qualifyYear(d) {
+      return qualifyDate(d).getFullYear();
+    }
+
+    // Qualifies for senior status: age 65 or older, or 15+ years of service
+    function qualifies(d, end) {
+      const age = d.birthYear ? end.getFullYear() - d.birthYear : 0;
+      const years = (end - d.start) / MS_PER_YEAR;
+      return age >= 65 || years >= 15;
+    }
+
+    // Charts on the page. Each keeps its own step and its last x scale,
+    // so a rescale can animate from it. pinned: the scrolly chart.
+    const CHARTS = {
+      senior: { svgId: "scrollyChart", step: "today", initialStep: "today", titleId: "graphicTitle", deckId: "graphicDeck", pinned: true, lastXMax: null, lastWidth: null },
+      appointments: { svgId: "appointmentsChart", step: "allToToday", initialStep: "allToToday", pinned: true, lastXMax: null, lastWidth: null }
+    };
+    let justices = [];
+
+    // ---------- Data ----------
+
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+      const headers = lines[0].split(",").map(h => h.trim());
+      return lines.slice(1).map(line => {
+        const values = line.split(",");
+        const item = {};
+        headers.forEach((h, i) => { item[h] = (values[i] || "").trim(); });
+        return item;
+      });
+    }
+
+    function parseDate(value) {
+      const [month, day, year] = value.split("/").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function prepareData(rows, birthRows) {
+      const birthYears = new Map(birthRows.map(r => [r.name, Number(r["birth year"])]));
+      return rows
+        .filter(r => r.isCurrent.toLowerCase() === "yes")
+        .map(r => {
+          const name = r.name.replace("(CJ)", "").trim();
+          const parts = name.split(" ");
+          return {
+            name,
+            label: parts[parts.length - 1],
+            birthYear: birthYears.get(r.name),
+            start: parseDate(r["start date"])
+          };
+        });
+    }
+
+    // ---------- Chart ----------
+
+    function createSvgElement(name, attributes = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.entries(attributes).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    }
+
+    function formatDate(date) {
+      return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    }
+
+    // Smooth moves between steps: keyed elements slide from their old spot
+    const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const TRANSITION_MS = 600;
+    const TRANSITION_EASING = "cubic-bezier(0.33, 1, 0.68, 1)";
+
+    function snapshotChart(svg) {
+      const positions = new Map();
+      svg.querySelectorAll("[data-key]").forEach(el => {
+        const box = el.getBoundingClientRect();
+        positions.set(el.dataset.key, { left: box.left, top: box.top, fillOpacity: getComputedStyle(el).fillOpacity });
+      });
+      return positions;
+    }
+
+    function animateChart(svg, before) {
+      svg.querySelectorAll("[data-key]").forEach(el => {
+        const old = before.get(el.dataset.key);
+        if (!old) {
+          const delay = el.dataset.enterDelay ? Number(el.dataset.enterDelay) : TRANSITION_MS / 2;
+          el.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: TRANSITION_MS / 2, delay, easing: "ease-out", fill: "backwards"
+          });
+          return;
+        }
+        const box = el.getBoundingClientRect();
+        const dx = old.left - box.left;
+        const dy = old.top - box.top;
+        const fillOpacity = getComputedStyle(el).fillOpacity;
+        if (Math.abs(dx) <= 0.5 && Math.abs(dy) <= 0.5 && old.fillOpacity === fillOpacity) return;
+        const from = { transform: `translate(${dx}px, ${dy}px)` };
+        const to = { transform: "translate(0px, 0px)" };
+        if (old.fillOpacity !== fillOpacity) {
+          from.fillOpacity = old.fillOpacity;
+          to.fillOpacity = fillOpacity;
+        }
+        el.animate([from, to], { duration: TRANSITION_MS, easing: TRANSITION_EASING });
+      });
+    }
+
+    // Slide a line's ends and height from old values to new ones
+    function tweenLine(line, from, to) {
+      if (from.x1 === to.x1 && from.x2 === to.x2 && from.y === to.y) return;
+      const start = performance.now();
+      const ease = t => 1 - Math.pow(1 - t, 3);
+      const set = k => {
+        const y = from.y + (to.y - from.y) * k;
+        line.setAttribute("x1", from.x1 + (to.x1 - from.x1) * k);
+        line.setAttribute("x2", from.x2 + (to.x2 - from.x2) * k);
+        line.setAttribute("y1", y);
+        line.setAttribute("y2", y);
+      };
+      set(0);
+      const frame = now => {
+        const t = Math.min(1, (now - start) / TRANSITION_MS);
+        set(ease(t));
+        if (t < 1 && line.isConnected) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+
+    function renderChart(chart, animate = false) {
+      const step = STEPS[chart.step];
+      const svg = document.getElementById(chart.svgId);
+      // Element ids inside this chart (clip, patterns) must be unique on the page
+      const uid = chart.svgId;
+      const tooltip = document.getElementById("chartTooltip");
+      // Container width minus its side padding
+      const wrapStyle = getComputedStyle(svg.parentElement);
+      const width = svg.parentElement.clientWidth - parseFloat(wrapStyle.paddingLeft) - parseFloat(wrapStyle.paddingRight);
+      const isMobile = width < 500;
+      // Keep the whole chart inside the pinned area
+      const height = Math.max(300, Math.min(isMobile ? 360 : 520, window.innerHeight - (isMobile ? 120 : 160)));
+      // Room under the plot for the horizontal presidency names
+      const axisDepth = 24;
+      const margin = { top: 16, right: isMobile ? 16 : 30, bottom: axisDepth + 50, left: 44 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const plotBottom = margin.top + plotHeight;
+
+      // Years of active service at the step's end date (stops at retirement, if any)
+      const data = (step.data ? step.data(justices) : justices).map(d => {
+        const stop = d.retire && d.retire < step.end ? d.retire : step.end;
+        return { ...d, retired: !!(d.retire && d.retire <= step.end), years: (stop - d.start) / MS_PER_YEAR };
+      });
+
+      const before = animate && !REDUCED_MOTION.matches ? snapshotChart(svg) : null;
+      // Tenure lines already on the chart, with where they are now: these
+      // glide to their new spot; only lines new to this step draw in
+      const oldLines = new Map([...svg.querySelectorAll("[data-line]")].map(el => [el.dataset.line, {
+        x1: Number(el.getAttribute("x1")), x2: Number(el.getAttribute("x2")), y: Number(el.getAttribute("y1"))
+      }]));
+      svg.innerHTML = "";
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+      // Presidential terms plus any future 4-year terms this step adds
+      const lastEnd = PRESIDENTS[PRESIDENTS.length - 1].end;
+      const futureTerms = Array.from({ length: step.extraTerms || 0 }, (_, i) => ({
+        name: `Future term ${i + 1}`, short: `Term ${i + 1}`, future: true,
+        start: new Date(lastEnd.getFullYear() + 4 * i, 0, 20),
+        end: new Date(lastEnd.getFullYear() + 4 * (i + 1), 0, 20)
+      }));
+      const terms = [...PRESIDENTS, ...futureTerms];
+      const xMin = terms[0].start.getTime();
+      const xMax = terms[terms.length - 1].end.getTime();
+      const yMax = Math.max(40, Math.ceil(Math.max(...data.map(d => d.years)) / 5) * 5);
+      const x = date => margin.left + ((date.getTime() - xMin) / (xMax - xMin)) * plotWidth;
+      const y = years => margin.top + plotHeight - (years / yMax) * plotHeight;
+
+      // Zones, term ticks and tenure lines sit in one group. When the x axis
+      // rescales, the group stretches from the old scale to the new one; the
+      // outer group clips it to the plot so added terms slide in from the right.
+      const clipId = `${uid}-clip`;
+      const defs = createSvgElement("defs");
+      const clip = createSvgElement("clipPath", { id: clipId });
+      clip.appendChild(createSvgElement("rect", {
+        x: margin.left, y: 0, width: plotWidth + 1, height: plotBottom + axisDepth
+      }));
+      defs.appendChild(clip);
+
+      // Hatch patterns for the presidency zones: thin diagonal stripes
+      [[`${uid}-hatch-red`, "#d7191c"], [`${uid}-hatch-blue`, "#2166ac"]].forEach(([id, color]) => {
+        const pattern = createSvgElement("pattern", {
+          id, width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)"
+        });
+        pattern.appendChild(createSvgElement("line", {
+          x1: 0, y1: 0, x2: 0, y2: 5, stroke: color, "stroke-width": 1, "stroke-opacity": 0.5
+        }));
+        defs.appendChild(pattern);
+      });
+      svg.appendChild(defs);
+      const clipGroup = createSvgElement("g", { "clip-path": `url(#${clipId})` });
+      const scaled = createSvgElement("g");
+      clipGroup.appendChild(scaled);
+      // Tenure lines: clipped to the plot but not stretched (they animate themselves)
+      const lineGroup = createSvgElement("g");
+      clipGroup.appendChild(lineGroup);
+      svg.appendChild(clipGroup);
+
+      // Presidency zones across the plot, red or blue by party (none for future terms)
+      terms.filter(p => p.party).forEach(p => {
+        scaled.appendChild(createSvgElement("rect", {
+          class: "term-zone",
+          fill: `url(#${uid}-hatch-${p.party === "R" ? "red" : "blue"})`,
+          x: x(p.start), y: margin.top,
+          width: x(p.end) - x(p.start), height: plotHeight
+        }));
+      });
+
+      // Y gridlines
+      for (let tick = 0; tick <= yMax; tick += 5) {
+        svg.appendChild(createSvgElement("line", {
+          class: tick === 0 ? "baseline" : "grid-line",
+          x1: margin.left, x2: margin.left + plotWidth, y1: y(tick), y2: y(tick)
+        }));
+        const label = createSvgElement("text", { class: "tick-label", x: margin.left - 8, y: y(tick) + 4, "text-anchor": "end" });
+        label.textContent = tick;
+        svg.appendChild(label);
+      }
+
+      // X axis: presidential terms. Year labels run sideways under each tick.
+      const addYearLabel = (xPos, year) => {
+        const labelY = plotBottom + axisDepth + 4;
+        const label = createSvgElement("text", {
+          class: "tick-label year-label", "data-key": `year:${year}`,
+          x: xPos + 4, y: labelY,
+          transform: `rotate(-90 ${xPos + 4} ${labelY})`, "text-anchor": "end"
+        });
+        label.textContent = year;
+        svg.appendChild(label);
+      };
+
+      terms.forEach((p, i) => {
+        const x1 = x(p.start);
+        const x2 = x(p.end);
+        const band = createSvgElement("rect", { class: "term-band", x: x1, y: plotBottom, width: x2 - x1, height: axisDepth });
+        const title = createSvgElement("title");
+        title.textContent = `${p.name}, ${p.start.getFullYear()}–${p.end.getFullYear()}`;
+        band.appendChild(title);
+        scaled.appendChild(band);
+
+        scaled.appendChild(createSvgElement("line", { class: "term-line", x1, x2: x1, y1: margin.top, y2: plotBottom + axisDepth }));
+        addYearLabel(x1, p.start.getFullYear());
+
+        // Presidency names run horizontally, centered under each term
+        const label = createSvgElement("text", {
+          class: `term-label${p.future ? " future" : ""}`, "data-key": `term:${i}`,
+          x: (x1 + x2) / 2, y: plotBottom + 15, "text-anchor": "middle"
+        });
+        label.textContent = p.short;
+        svg.appendChild(label);
+      });
+
+      const endX = x(new Date(xMax));
+      scaled.appendChild(createSvgElement("line", { class: "term-line", x1: endX, x2: endX, y1: margin.top, y2: plotBottom + axisDepth }));
+      addYearLabel(endX, new Date(xMax).getFullYear());
+
+      const xTitle = createSvgElement("text", { class: "axis-label", x: margin.left + plotWidth / 2, y: height - 4, "text-anchor": "middle" });
+      xTitle.textContent = "Presidency of appointment";
+      svg.appendChild(xTitle);
+
+      const yTitle = createSvgElement("text", {
+        class: "axis-label", transform: `translate(12, ${margin.top + plotHeight / 2}) rotate(-90)`, "text-anchor": "middle"
+      });
+      yTitle.textContent = "Years of service";
+      svg.appendChild(yTitle);
+
+      // Today marker: vertical line at the current date
+      const todayX = x(TODAY);
+      svg.appendChild(createSvgElement("line", {
+        class: "today-line", "data-key": "today-line",
+        x1: todayX, x2: todayX, y1: margin.top, y2: plotBottom
+      }));
+      const todayLabel = createSvgElement("text", {
+        class: "today-label", "data-key": "today-label",
+        x: todayX + 4, y: margin.top + 10, "text-anchor": "start"
+      });
+      todayLabel.textContent = "Today";
+      svg.appendChild(todayLabel);
+
+      // Tenure lines: from a justice's dot (appointment date) across to a date.
+      // Lines new to this step draw in left to right, one after another.
+      let newLineCount = 0;
+      (step.lines ? step.lines(data) : [])
+        .sort((a, b) => a.d.start - b.d.start)
+        .forEach(({ d, to, mark = to }) => {
+          const key = d.name;
+          const x1 = x(d.start);
+          const x2 = x(to);
+          const lineY = y(d.years);
+          const line = createSvgElement("line", {
+            class: `tenure-line${d.retired ? " retired" : ""}`, "data-line": key, x1, x2, y1: lineY, y2: lineY
+          });
+          lineGroup.appendChild(line);
+
+          // Square where the justice qualifies for senior status
+          // (the end of the line, or earlier on it for justices who already qualify)
+          // Drawn as a diamond (a polygon, so slide animations don't undo a rotation)
+          // mark: null means no diamond on this line
+          const r = 6;
+          const markX = mark ? x(mark) : null;
+          let square = null;
+          if (mark) {
+            square = createSvgElement("polygon", {
+              class: "status-square", "data-key": `end:${key}`,
+              points: `${markX},${lineY - r} ${markX + r},${lineY} ${markX},${lineY + r} ${markX - r},${lineY}`
+            });
+            svg.appendChild(square);
+          }
+
+          if (!before) return;
+          const old = oldLines.get(key);
+          if (old) {
+            tweenLine(line, old, { x1, x2, y: lineY });
+            return;
+          }
+          const length = Math.max(0, x2 - x1);
+          const delay = TRANSITION_MS + newLineCount * 150;
+          line.setAttribute("stroke-dasharray", length);
+          line.animate(
+            [{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
+            { duration: 900, delay, easing: "ease-in-out", fill: "backwards" }
+          );
+          // The square appears as the line reaches it
+          if (square) square.dataset.enterDelay = delay + 900 * (length ? (markX - x1) / length : 1);
+          newLineCount += 1;
+        });
+
+      // Stretch the group from the previous x scale to this one
+      if (before && chart.lastXMax !== null && chart.lastXMax !== xMax && chart.lastWidth === width) {
+        const k = (xMax - xMin) / (chart.lastXMax - xMin);
+        scaled.animate([
+          { transform: `translate(${margin.left}px, 0) scale(${k}, 1) translate(${-margin.left}px, 0)` },
+          { transform: "translate(0px, 0) scale(1, 1) translate(0px, 0)" }
+        ], { duration: TRANSITION_MS, easing: TRANSITION_EASING });
+      }
+      chart.lastXMax = xMax;
+      chart.lastWidth = width;
+
+      // Dots and labels
+      const labels = [];
+      data.forEach(d => {
+        const cx = x(d.start);
+        const cy = y(d.years);
+        const age = d.birthYear ? step.end.getFullYear() - d.birthYear : null;
+        const dimmed = (step.highlight && !step.highlight(d, step.end)) || d.retired ? " dimmed" : "";
+
+        const dot = createSvgElement("circle", {
+          class: `justice-dot${dimmed}${d.isNew ? " new" : ""}`, cx, cy, r: d.isNew ? 3.6 : 4.8,
+          "data-key": `dot:${d.name}`, tabindex: 0,
+          "aria-label": `${d.name}, appointed ${formatDate(d.start)}, ${d.years.toFixed(1)} years${age ? `, age ${age}` : ""}`
+        });
+
+        const showTooltip = () => {
+          const box = dot.getBoundingClientRect();
+          tooltip.innerHTML = `<strong>${d.name}</strong>Appointed ${formatDate(d.start)}<br>${d.years.toFixed(1)} years of service${age ? `<br>Age ${age} in ${step.end.getFullYear()}` : ""}`;
+          tooltip.style.left = `${box.left + box.width / 2}px`;
+          tooltip.style.top = `${box.top}px`;
+          tooltip.style.opacity = 1;
+        };
+        const hideTooltip = () => { tooltip.style.opacity = 0; };
+        dot.addEventListener("mouseenter", showTooltip);
+        dot.addEventListener("focus", showTooltip);
+        dot.addEventListener("mouseleave", hideTooltip);
+        dot.addEventListener("blur", hideTooltip);
+        svg.appendChild(dot);
+
+        // New appointments have no name label
+        if (d.isNew) return;
+
+        // Full name; flipped to the left of the dot if it would run past the plot
+        const label = createSvgElement("text", {
+          class: `justice-label${dimmed}`, "data-key": `label:${d.name}`, y: cy - 4
+        });
+        label.textContent = d.name;
+        svg.appendChild(label);
+        const w = label.getComputedTextLength();
+        const left = LABEL_LEFT.has(d.name) || cx + 10 + w > width - 4;
+        label.setAttribute("x", left ? cx - 10 : cx + 10);
+        label.setAttribute("text-anchor", left ? "end" : "start");
+        labels.push({ el: label, x1: left ? cx - 10 - w : cx + 10, x2: left ? cx - 10 : cx + 10 + w, y: cy - 4 });
+      });
+
+      spreadLabels(labels, margin.top + 10, plotBottom);
+
+      if (before) animateChart(svg, before);
+
+      // Keep the space after the last box equal to the pinned chart's height
+      if (svg.closest(".plans")) updatePlansLayout();
+
+      if (chart.pinned) {
+        const graphic = svg.closest(".scrolly-graphic");
+        svg.closest(".scrolly").style.setProperty("--graphic-height", `${graphic.offsetHeight}px`);
+      }
+    }
+
+    // ---------- Retirement year per current justice ----------
+    // A plain dropdown of years. Default: the year the justice retires in the
+    // Retroactive scroll above (2025, 2027, ... 2041).
+    // A justice retires on July 1 of the chosen year, the same day of the
+    // year as the regularized appointments.
+    const RETIRE_YEAR_FIRST = CURRENT_TERM_START;
+    const RETIRE_YEAR_LAST = 2060;
+    const retireYears = new Map();
+
+    // Justices under this age today default to retiring at it; older
+    // justices keep their Retroactive retirement year
+    const DEFAULT_RETIRE_AGE = 75;
+
+    function defaultRetireYear(d) {
+      let year;
+      if (d.birthYear && TODAY.getFullYear() - d.birthYear < DEFAULT_RETIRE_AGE) {
+        year = d.birthYear + DEFAULT_RETIRE_AGE;
+      } else {
+        const retro = retroactiveData(justices, RETROACTIVE_TERMS).find(j => j.name === d.name);
+        year = retro && retro.retire ? retro.retire.getFullYear() : RETIRE_YEAR_LAST;
+      }
+      return Math.min(RETIRE_YEAR_LAST, Math.max(RETIRE_YEAR_FIRST, year));
+    }
+
+    // Three linked dropdowns per justice: year, age and tenure at retirement.
+    // Every option's value is a retirement year, so picking an age or a tenure
+    // sets the year, and the other two dropdowns follow.
+    function retirementOptions(d) {
+      const years = [];
+      for (let y = RETIRE_YEAR_FIRST; y <= RETIRE_YEAR_LAST; y++) years.push(y);
+      const tenureAt = y => Math.max(0, Math.floor((new Date(y, 6, 1) - d.start) / MS_PER_YEAR));
+      // One tenure option per whole number of years (first year that reaches it)
+      const tenure = [];
+      years.forEach(y => { if (!tenure.some(t => t.label === tenureAt(y))) tenure.push({ year: y, label: tenureAt(y) }); });
+      return {
+        year: years.map(y => ({ year: y, label: y })),
+        age: d.birthYear ? years.map(y => ({ year: y, label: y - d.birthYear })) : [],
+        tenure
+      };
+    }
+
+    function renderJusticeLimits(data) {
+      data.forEach(d => retireYears.set(d.name, defaultRetireYear(d)));
+      const select = (d, kind, options, i) => `<select id="limit-${kind}-${i}" data-name="${d.name}" data-kind="${kind}"
+            aria-label="${d.name}: ${kind === "year" ? "year of retirement" : `${kind} at retirement`}">
+            ${options.map(o => `<option value="${o.year}">${o.label}</option>`).join("")}
+          </select>`;
+      document.getElementById("justiceLimits").innerHTML = data
+        .map((d, i) => {
+          const options = retirementOptions(d);
+          return `<tr class="limit-row">
+          <td>${d.name}</td>
+          <td>${select(d, "year", options.year, i)}</td>
+          <td>${options.age.length ? select(d, "age", options.age, i) : "–"}</td>
+          <td>${select(d, "tenure", options.tenure, i)}</td>
+        </tr>`;
+        })
+        .join("");
+      data.forEach(syncRetirementSelects);
+    }
+
+    // Point all three dropdowns at the justice's retirement year. A tenure
+    // dropdown shows the last option at or before that year.
+    function syncRetirementSelects(d) {
+      const year = retireYears.get(d.name);
+      document.querySelectorAll(`#justiceLimits select[data-name="${d.name}"]`).forEach(sel => {
+        const values = [...sel.options].map(o => Number(o.value));
+        const match = values.filter(v => v <= year).pop() ?? values[0];
+        sel.value = String(match);
+      });
+    }
+
+    function setupLimitSteppers(onChange) {
+      document.getElementById("justiceLimits").addEventListener("change", event => {
+        const sel = event.target.closest("select[data-name]");
+        if (!sel) return;
+        const d = justices.find(j => j.name === sel.dataset.name);
+        retireYears.set(d.name, Number(sel.value));
+        syncRetirementSelects(d);
+        onChange();
+      });
+    }
+
+    // Bottom space so the page can scroll until the "Prospective and Delayed
+    // Phase-in depend on..." sentence reaches the top, with the Retroactive
+    // chart scrolled out of view above it
+    function updatePlansLayout() {
+      const plans = document.querySelector(".plans");
+      const sections = [...plans.querySelectorAll(".plan-section")];
+      const first = sections[0].getBoundingClientRect();
+      const last = sections[sections.length - 1].getBoundingClientRect();
+      const room = window.innerHeight - (last.bottom - first.top) - 12;
+      plans.style.paddingBottom = `${Math.max(0, room)}px`;
+    }
+
+    // ---------- Term buttons (copied from index.html) ----------
+    // Number of 4-year presidential terms added (0-5); -1 means today.
+    let termsAdded = -1;
+
+    function setupTermTimeline(onChange) {
+      const buttons = [...document.querySelectorAll(".term-buttons button")];
+      buttons.forEach(button => {
+        button.addEventListener("click", () => {
+          const terms = Number(button.dataset.terms);
+          if (terms === termsAdded) return;
+          termsAdded = terms;
+          // Selected button black; earlier terms grey
+          buttons.forEach(b => {
+            const active = Number(b.dataset.terms) === termsAdded;
+            b.classList.toggle("is-past", Number(b.dataset.terms) < termsAdded);
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", active);
+          });
+          onChange(termsAdded);
+        });
+      });
+    }
+
+    // ---------- Court under each plan (same rules as index.html) ----------
+    const SERVICE_END = PRESIDENTS[PRESIDENTS.length - 1].end;
+
+    // End date for the selected button: today, or the end of a presidential term
+    function serviceEnd() {
+      if (termsAdded < 0) return TODAY;
+      return new Date(SERVICE_END.getFullYear() + 4 * termsAdded, SERVICE_END.getMonth(), SERVICE_END.getDate());
+    }
+
+    // Two new justices per term, in July of the term's first and third years,
+    // from the current term through the selected one (none for Today)
+    function newJustices() {
+      if (termsAdded < 0) return [];
+      const list = [];
+      for (let term = 0; term <= termsAdded; term++) {
+        [0, 2].forEach(offset => {
+          list.push({
+            name: `New justice ${list.length + 1} (${term === 0 ? "current term" : `Term ${term}`})`,
+            label: "", isNew: true,
+            start: new Date(CURRENT_TERM_START + 4 * term + offset, 6, 1)
+          });
+        });
+      }
+      return list.filter(d => d.start <= serviceEnd());
+    }
+
+    function withTenure(data, end) {
+      return data.map(d => ({ ...d, years: (end - d.start) / MS_PER_YEAR }));
+    }
+
+    function ageAt(d, end) {
+      return d.birthYear ? end.getFullYear() - d.birthYear : null;
+    }
+
+    // Date a current justice retires: July 1 of their chosen year
+    function limitDate(d) {
+      const year = retireYears.get(d.name);
+      return year ? new Date(year, 6, 1) : null;
+    }
+
+    // Whether a current justice has retired by the end date
+    function pastLimit(d, end) {
+      const date = limitDate(d);
+      return date !== null && date <= end;
+    }
+
+    // Phase-in: each retirement (current justices at their limit, new justices
+    // after 18 years) is filled right away by a new appointment, so the Court
+    // keeps its size. Returns everyone who served plus the set who retired.
+    function phaseInCourt(current, end) {
+      const justices = [...current];
+      const retired = new Set();
+      const queue = current.map(d => ({ d, date: limitDate(d) }));
+      let count = 0;
+
+      while (true) {
+        // Fill the earliest vacancy first so new justices are numbered in order
+        const due = queue
+          .filter(item => item.date && item.date <= end)
+          .sort((a, b) => a.date - b.date)[0];
+        if (!due) break;
+        queue.splice(queue.indexOf(due), 1);
+        retired.add(due.d.name);
+
+        count += 1;
+        const successor = {
+          name: `New justice ${count} (replaces ${due.d.label || due.d.name})`,
+          label: "",
+          start: due.date,
+          isNew: true
+        };
+        justices.push(successor);
+        queue.push({ d: successor, date: new Date(successor.start.getTime() + NEW_JUSTICE_TERM * MS_PER_YEAR) });
+      }
+
+      return { justices, retired };
+    }
+
+
+    // Everyone on each plan's Court at the end date, and who has left it
+    function planCourts() {
+      const end = serviceEnd();
+      const all = withTenure([...justices, ...newJustices()], end);
+
+      // Today shows the actual Court under every plan: no one has left yet
+      if (termsAdded < 0) {
+        const none = { data: all, out: new Set() };
+        return { "Retroactive": none, "Prospective": none, "Delayed Phase-in": none };
+      }
+
+      // Retroactive: each new appointment replaces the longest-serving justice;
+      // new justices also retire after 18 years
+      const replaced = new Set([
+        ...[...all].sort((a, b) => a.start - b.start).slice(0, all.filter(d => d.isNew).length).map(d => d.name),
+        ...all.filter(d => d.isNew && d.years > NEW_JUSTICE_TERM).map(d => d.name)
+      ]);
+
+      // Prospective: current justices leave at their limit; new justices after 18 years
+      const retired = new Set(all
+        .filter(d => d.isNew ? d.years > NEW_JUSTICE_TERM : pastLimit(d, end))
+        .map(d => d.name));
+
+      // Delayed Phase-in: every retirement is filled right away
+      const phaseIn = phaseInCourt(justices, end);
+
+      return {
+        "Retroactive": { data: all, out: replaced },
+        "Prospective": { data: all, out: retired },
+        "Delayed Phase-in": { data: withTenure(phaseIn.justices, end), out: phaseIn.retired }
+      };
+    }
+
+    function medianTenure(data, out) {
+      const years = data.filter(d => !out.has(d.name)).map(d => d.years).sort((a, b) => a - b);
+      if (!years.length) return null;
+      const mid = Math.floor(years.length / 2);
+      return years.length % 2 ? years[mid] : (years[mid - 1] + years[mid]) / 2;
+    }
+
+    // Placeholder timelines under each implementation: one line across with
+    // presidential term markers, same x axis as the last Retroactive view
+    // (through 2049) and the same side margins as the charts, no y axis.
+    function renderTimelines(animate = false) {
+      const courts = planCourts();
+      const end = serviceEnd();
+
+      // Grey out the limit controls of justices past their limit (as on index.html)
+      justices.forEach(d => {
+        const select = document.querySelector(`#justiceLimits select[data-name="${d.name}"][data-kind="year"]`);
+        if (select) select.closest(".limit-row").classList.toggle("is-retired", courts["Prospective"].out.has(d.name));
+      });
+
+      document.querySelectorAll(".plan-timeline").forEach(svg => {
+        const { data, out } = courts[svg.dataset.timeline];
+        const before = animate && !REDUCED_MOTION.matches ? snapshotChart(svg) : null;
+
+        // Median tenure and Court size, as separate items above the line
+        const median = medianTenure(data, out);
+        svg.closest(".plan-section").querySelector(".timeline-stats").innerHTML =
+          `<p>Median tenure: ${median === null ? "–" : median.toFixed(1)} years</p>` +
+          `<p>Size of the Court in ${end.getFullYear()}: ${data.length - out.size}</p>`;
+
+        const wrapStyle = getComputedStyle(svg.parentElement);
+        const width = svg.parentElement.clientWidth - parseFloat(wrapStyle.paddingLeft) - parseFloat(wrapStyle.paddingRight);
+        // Full width: just enough inset that the end ticks aren't cut off
+        const margin = { left: 1, right: 1 };
+        // Room above the line for the justice circles
+        const height = 56;
+        const lineY = 26;
+        const dotY = lineY - 13;
+        const plotWidth = width - margin.left - margin.right;
+        svg.innerHTML = "";
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+        const lastEnd = PRESIDENTS[PRESIDENTS.length - 1].end;
+        const futureTerms = Array.from({ length: RETROACTIVE_TERMS }, (_, i) => ({
+          short: `Term ${i + 1}`, future: true,
+          start: new Date(lastEnd.getFullYear() + 4 * i, 0, 20),
+          end: new Date(lastEnd.getFullYear() + 4 * (i + 1), 0, 20)
+        }));
+        const terms = [...PRESIDENTS, ...futureTerms];
+        const xMin = terms[0].start.getTime();
+        const xMax = terms[terms.length - 1].end.getTime();
+        const x = date => margin.left + ((date.getTime() - xMin) / (xMax - xMin)) * plotWidth;
+
+        // Line drawn term by term, colored by the president's party (future terms grey)
+        terms.forEach(p => {
+          svg.appendChild(createSvgElement("line", {
+            class: `timeline-line ${p.party === "R" ? "red" : p.party === "D" ? "blue" : "future"}`,
+            x1: x(p.start), x2: x(p.end), y1: lineY, y2: lineY
+          }));
+        });
+        terms.forEach(p => {
+          const x1 = x(p.start);
+          svg.appendChild(createSvgElement("line", { class: "timeline-tick", x1, x2: x1, y1: lineY - 6, y2: lineY + 6 }));
+          const label = createSvgElement("text", {
+            class: `term-label${p.future ? " future" : ""}`,
+            x: (x1 + x(p.end)) / 2, y: lineY + 20, "text-anchor": "middle"
+          });
+          label.textContent = p.short;
+          svg.appendChild(label);
+        });
+        const endX = x(new Date(xMax));
+        svg.appendChild(createSvgElement("line", { class: "timeline-tick", x1: endX, x2: endX, y1: lineY - 6, y2: lineY + 6 }));
+
+        // Justices above the line at their appointment dates: current justices
+        // black, new appointments grey; those who have left the Court faded
+        data.forEach(d => {
+          const isOut = out.has(d.name);
+          const dot = createSvgElement("circle", {
+            class: `timeline-dot${d.isNew ? " new" : ""}${isOut ? " out" : ""}`,
+            "data-key": `dot:${d.name}`,
+            cx: x(d.start), cy: dotY, r: d.isNew ? 3.6 : 4.8
+          });
+          const title = createSvgElement("title");
+          title.textContent = `${d.name}, appointed ${formatDate(d.start)}${isOut ? " (left the Court)" : ""}`;
+          dot.appendChild(title);
+          svg.appendChild(dot);
+        });
+
+        if (before) animateChart(svg, before);
+      });
+
+      updatePlansLayout();
+    }
+
+    // Nudge overlapping name labels apart
+    function spreadLabels(labels, minY, maxY) {
+      const lineHeight = 13;
+      for (let pass = 0; pass < 100; pass++) {
+        let moved = false;
+        labels.sort((a, b) => a.y - b.y);
+        for (let i = 0; i < labels.length; i++) {
+          for (let j = i + 1; j < labels.length; j++) {
+            const a = labels[i];
+            const b = labels[j];
+            if (a.x2 < b.x1 || b.x2 < a.x1) continue;
+            const overlap = lineHeight - (b.y - a.y);
+            if (overlap <= 0) continue;
+            a.y -= overlap / 2;
+            b.y += overlap / 2;
+            moved = true;
+          }
+        }
+        labels.forEach(l => { l.y = Math.min(maxY, Math.max(minY, l.y)); });
+        if (!moved) break;
+      }
+      labels.forEach(l => l.el.setAttribute("y", l.y));
+    }
+
+    // ---------- Scroll steps ----------
+
+    // Step 1 numbers: whole years of service today, and age by birth year
+    function fillStepNumbers() {
+      const tenures = justices.map(d => Math.floor((TODAY - d.start) / MS_PER_YEAR));
+      const ages = justices.filter(d => d.birthYear).map(d => TODAY.getFullYear() - d.birthYear);
+      document.getElementById("tenureMin").textContent = Math.min(...tenures);
+      document.getElementById("tenureMax").textContent = Math.max(...tenures);
+      document.getElementById("ageMin").textContent = Math.min(...ages);
+      document.getElementById("ageMax").textContent = Math.max(...ages);
+      document.querySelectorAll("[data-years-until]").forEach(el => {
+        const d = justices.find(j => j.name === el.dataset.yearsUntil);
+        if (d) el.textContent = qualifyYear(d) - TODAY.getFullYear();
+      });
+      // Age (by birth year) and whole years served when a justice qualifies.
+      document.querySelectorAll("[data-age-at-qualify]").forEach(el => {
+        const d = justices.find(j => j.name === el.dataset.ageAtQualify);
+        if (d && d.birthYear) el.textContent = qualifyYear(d) - d.birthYear;
+      });
+      document.querySelectorAll("[data-service-at-qualify]").forEach(el => {
+        const d = justices.find(j => j.name === el.dataset.serviceAtQualify);
+        if (!d) return;
+        el.textContent = Math.floor((qualifyDate(d) - d.start) / MS_PER_YEAR);
+      });
+      // Box 3 list: qualifying justices, longest tenure first
+      document.getElementById("qualifyList").innerHTML = justices
+        .filter(d => qualifies(d, TODAY))
+        .sort((a, b) => a.start - b.start)
+        .map(d => `<tr><td>${d.name}</td><td>${TODAY.getFullYear() - d.birthYear}</td><td>${Math.floor((TODAY - d.start) / MS_PER_YEAR)}</td><td>${qualifyYear(d)}</td></tr>`)
+        .join("");
+      fillRetroactiveBoxes();
+      document.getElementById("qualifyCount").textContent = justices.filter(d => qualifies(d, TODAY)).length;
+    }
+
+    function setStep(chart, name) {
+      if (name === chart.step || !STEPS[name]) return;
+      chart.step = name;
+      const step = STEPS[name];
+      if (chart.titleId && step.title) document.getElementById(chart.titleId).textContent = step.title;
+      if (chart.deckId && step.deck) document.getElementById(chart.deckId).textContent = step.deck;
+      renderChart(chart, true);
+    }
+
+    // A step starts once its text box is on screen: the last box whose top
+    // has passed 75% of the way down the window is the active one.
+    // Above the first box, the chart shows the opening view.
+    const STEP_TRIGGER = 0.75;
+
+    function setupScroll() {
+      // Each scrolly section drives its own chart (data-chart names it in CHARTS)
+      const sections = [...document.querySelectorAll(".scrolly")].map(el => ({
+        chart: CHARTS[el.dataset.chart],
+        steps: [...el.querySelectorAll(".step")]
+      }));
+      let ticking = false;
+
+      const update = () => {
+        ticking = false;
+        const line = window.innerHeight * STEP_TRIGGER;
+        sections.forEach(({ chart, steps }) => {
+          let active = null;
+          steps.forEach(step => {
+            if (step.querySelector(".step-card").getBoundingClientRect().top < line) active = step;
+          });
+          steps.forEach(step => step.classList.toggle("is-active", step === active));
+          setStep(chart, active ? active.dataset.step : chart.initialStep);
+        });
+      };
+
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      };
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      update();
+    }
+
+    Promise.all([CSV_FILE, BIRTH_YEARS_FILE].map(f => fetch(f).then(r => r.text())))
+      .then(([text, birthText]) => {
+        justices = prepareData(parseCSV(text), parseCSV(birthText));
+        fillStepNumbers();
+        // Limit controls must exist before the first draw
+        renderJusticeLimits(justices);
+        setupLimitSteppers(() => renderTimelines(true));
+        setupTermTimeline(() => renderTimelines(true));
+        renderTimelines();
+        Object.values(CHARTS).forEach(chart => renderChart(chart));
+        setupScroll();
+        // Text heights change once the web font loads: measure the pinned
+        // sections again then
+        document.fonts.ready.then(() => Object.values(CHARTS).forEach(chart => renderChart(chart)));
+        window.addEventListener("resize", () => {
+          renderTimelines();
+          Object.values(CHARTS).forEach(chart => renderChart(chart));
+        });
+      });
+  </script>
+</body>
+</html>
