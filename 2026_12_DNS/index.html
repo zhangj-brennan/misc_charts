@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     /* ---- chart-specific additions on top of style.css ---- */
-    #container { max-width: 1100px; margin: 10px auto 0; padding: 0 10px; box-sizing: content-box; }
-    #title, .panel { max-width: 1100px; }
+    #container { max-width: 880px; margin: 10px auto 0; padding: 0 10px; box-sizing: content-box; }
+    #title, .panel { max-width: 880px; }
 
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
     @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 16px; } }
@@ -19,7 +19,7 @@
     .city.is-hover { stroke: black; stroke-width: 3; }
 
     .bar { fill: black; shape-rendering: crispEdges; }
-    .row-label { font-family: "Benton"; font-size: 12px; fill: black; dominant-baseline: central; }
+    .row-label { font-family: "Benton"; font-size: 14px; fill: black; dominant-baseline: central; }
     .row.is-hover .row-label { font-family: "BentonStrong"; }
     .row.is-hover .bar { stroke: black; stroke-width: 1.5; }
     .ongoing-label { font-family: "BentonMedium"; font-size: 11px; fill: black; dominant-baseline: central; }
@@ -144,15 +144,15 @@ d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(us => {
 });
 
 // ---- BARS -----------------------------------------------------------
-const rowH = 28, barH = 14, labelW = 165, padRight = 56, padTop = 20;
-const BW = 600, BH = padTop + DATA.length * rowH;
+const rowH = 28, barH = 14, labelW = 178, padRight = 50, padTop = 20;
+const BW = 430, BH = padTop + DATA.length * rowH;
 const bars = d3.select("#bars").append("svg").attr("viewBox", `0 0 ${BW} ${BH}`)
   .attr("role", "img").attr("aria-label", "Timeline of each city's enforcement surge");
 
 const x = d3.scaleTime()
   .domain([new Date(2025, 5, 1), new Date(2027, 0, 1)])
   .range([labelW, BW - padRight]);
-const ticks = d3.timeMonth.every(3).range(x.domain()[0], d3.timeDay.offset(x.domain()[1], 1));
+const ticks = d3.timeMonth.every(6).range(x.domain()[0], d3.timeDay.offset(x.domain()[1], 1));
 
 bars.append("g").attr("class", "grid")
   .selectAll("line").data(ticks).join("line")
