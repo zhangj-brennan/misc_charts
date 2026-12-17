@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DHS immigration enforcement surges</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ---- chart-specific additions on top of style.css ---- */
+    #container { max-width: 1100px; margin: 10px auto 0; padding: 0 10px; box-sizing: content-box; }
+    #title, .panel { max-width: 1100px; }
+
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+    @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 16px; } }
+
+    path.state { fill: var(--div-mid); cursor: default; }
+
+    .city { fill: black; stroke: white; stroke-width: 1.5; cursor: pointer; }
+    .city.is-hover { stroke: black; stroke-width: 3; }
+
+    .bar { fill: black; shape-rendering: crispEdges; }
+    .row-label { font-family: "Benton"; font-size: 12px; fill: black; dominant-baseline: central; }
+    .row.is-hover .row-label { font-family: "BentonStrong"; }
+    .row.is-hover .bar { stroke: black; stroke-width: 1.5; }
+    .ongoing-label { font-family: "BentonMedium"; font-size: 11px; fill: black; dominant-baseline: central; }
+    .row-hit { fill: transparent; cursor: pointer; }
+
+    .is-dim { opacity: 0.35; }
+
+    .axis text { font-family: "Benton"; font-size: 10px; fill: black; }
+    .axis .domain { display: none; }
+    .grid line { stroke: #dbdada; stroke-width: 1; }
+    .grid .domain { display: none; }
+    .today-line { stroke: black; stroke-width: 1; stroke-dasharray: 2 2; }
+
+    .footnote { margin-top: 8px; font-family: "Benton"; width: 100%; line-height: 1.5; }
+    .footnote a { color: black; }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="title">
+      <h1>Map of cities where DHS surged officers for immigration enforcement</h1>
+    </div>
+
+    <div class="panel">
+      <div class="cols">
+        <div id="map"></div>
+        <div id="bars"></div>
+      </div>
+
+      <div class="footnote">
+        <strong>Sources:</strong>
+        <a href="https://en.wikipedia.org/wiki/List_of_immigration_raids_and_arrests_in_the_second_Trump_presidency" target="_blank" rel="noopener">List of immigration raids and arrests in the second Trump presidency - Wikipedia</a>;
+        <a href="https://www.theguardian.com/us-news/2026/sep/30/immigration-tactics-detention-approach" target="_blank" rel="noopener">From mass raids to quiet crackdown: a timeline of Trump’s strategic ICE pivot | US immigration | The Guardian</a>;
+        <a href="https://capitalbnews.org/trump-national-guard-city-updates/" target="_blank" rel="noopener">Where Trump Has Sent Troops So Far, and Which Cities Are Pushing Back - Capital B News</a>;
+        <a href="https://deportationdata.org/analysis/immigration-enforcement-first-year.html" target="_blank" rel="noopener">Deportation Data</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <script>
+    const DATA = [
+  { city: "Los Angeles, California",   op: null,                         lon: -118.24, lat: 34.05, start: "2025-06-06", end: "2026-02-01" },
+  { city: "Chicago, Illinois",         op: "Operation Midway Blitz",     lon: -87.63,  lat: 41.88, start: "2025-09-09", end: "2025-12-31", endText: "Dec. 2025" },
+  { city: "Memphis, Tennessee",        op: "Memphis Safe Task Force",    lon: -90.05,  lat: 35.15, start: "2025-09-29", end: null },
+  { city: "Charlotte, North Carolina",       op: "Operation Charlotte's Web",  lon: -80.84,  lat: 35.23, start: "2025-11-15", end: "2025-11-21" },
+  { city: "Raleigh, North Carolina",         op: "Federal deployment",         lon: -78.64,  lat: 35.78, start: "2025-11-18", end: "2025-11-21" },
+  { city: "Minneapolis, Minnesota",    op: "Operation Metro Surge",      lon: -93.27,  lat: 44.98, start: "2025-12-01", end: "2026-02-12" },
+  { city: "Saint Paul, Minnesota",     op: "Operation Metro Surge",      lon: -93.09,  lat: 44.95, start: "2025-12-01", end: "2026-02-12" },
+  { city: "New Orleans, Louisiana",      op: "Operation Swamp Sweep",      lon: -90.07,  lat: 29.95, start: "2025-12-03", end: "2026-02-01" },
+  { city: "New York City, New York",   op: "Operation Salvo",            lon: -74.01,  lat: 40.71, start: "2026-01-08", end: null },
+  { city: "Lewiston, Maine",       op: "Operation Catch of the Day", lon: -70.21,  lat: 44.10, start: "2026-01-21", end: "2026-01-29" },
+  { city: "Portland, Maine",       op: "Operation Catch of the Day", lon: -70.26,  lat: 43.66, start: "2026-01-21", end: "2026-01-29" },
+  { city: "Danbury, Connecticut",        op: null,                         lon: -73.45,  lat: 41.39, start: "2026-08-25", end: "2026-08-28", startText: "Late Aug. 2026", endText: "Late Aug. 2026" },
+];
+
+const TODAY = new Date(2026, 11, 17);
+const parse = d3.timeParse("%Y-%m-%d");
+const fmt = d3.timeFormat("%b. %-d, %Y");
+DATA.forEach((d, i) => {
+  d.id = i;
+  d.s = parse(d.start);
+  d.e = d.end ? parse(d.end) : TODAY;
+  d.ongoing = !d.end;
+});
+DATA.sort((a, b) => a.s - b.s);
+
+
+// ---- TOOLTIP + CROSS-HIGHLIGHT --------------------------------------
+const tooltip = d3.select("#tooltip");
+function showTip(event, d) {
+  const s = d.startText || fmt(d.s);
+  const e = d.ongoing ? "Ongoing" : (d.endText || fmt(d.e));
+  tooltip.html(`${d.op ? `<strong>${d.op}</strong><br>` : ""}
+                <span class="sub">${d.city}<br>${s} – ${e}</span>`)
+    .style("opacity", 1);
+  moveTip(event);
+}
+function moveTip(event) {
+  tooltip.style("left", event.clientX + "px").style("top", event.clientY + "px");
+}
+function highlight(id) {
+  d3.selectAll(".city").classed("is-hover", d => d.id === id).classed("is-dim", d => d.id !== id);
+  d3.selectAll(".city").filter(d => d.id === id).raise();
+  d3.selectAll(".row").classed("is-hover", d => d.id === id).classed("is-dim", d => d.id !== id);
+}
+function clear() {
+  d3.selectAll(".city, .row").classed("is-hover", false).classed("is-dim", false);
+  tooltip.style("opacity", 0);
+}
+function bindHover(sel) {
+  sel.on("mouseenter", (event, d) => { highlight(d.id); showTip(event, d); })
+     .on("mousemove", moveTip)
+     .on("mouseleave", clear);
+}
+
+// ---- MAP ------------------------------------------------------------
+const MW = 600, MH = 400;
+const map = d3.select("#map").append("svg").attr("viewBox", `0 0 ${MW} ${MH}`)
+  .attr("role", "img").attr("aria-label", "Map of U.S. cities with DHS enforcement surges");
+
+d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(us => {
+  const states = topojson.feature(us, us.objects.states);
+  const proj = d3.geoAlbersUsa().fitSize([MW, MH], states);
+  const path = d3.geoPath(proj);
+
+  map.append("g").selectAll("path").data(states.features).join("path")
+    .attr("class", "state").attr("d", path);
+
+  // longer surges drawn first so short ones sit on top
+  const cities = map.append("g").selectAll("circle")
+    .data(DATA.slice().sort((a, b) => (b.e - b.s) - (a.e - a.s)))
+    .join("circle")
+      .attr("class", "city")
+      .attr("cx", d => proj([d.lon, d.lat])[0])
+      .attr("cy", d => proj([d.lon, d.lat])[1])
+      .attr("r", 7);
+  bindHover(cities);
+});
+
+// ---- BARS -----------------------------------------------------------
+const rowH = 28, barH = 14, labelW = 165, padRight = 56, padTop = 20;
+const BW = 600, BH = padTop + DATA.length * rowH;
+const bars = d3.select("#bars").append("svg").attr("viewBox", `0 0 ${BW} ${BH}`)
+  .attr("role", "img").attr("aria-label", "Timeline of each city's enforcement surge");
+
+const x = d3.scaleTime()
+  .domain([new Date(2025, 5, 1), new Date(2027, 0, 1)])
+  .range([labelW, BW - padRight]);
+const ticks = d3.timeMonth.every(3).range(x.domain()[0], d3.timeDay.offset(x.domain()[1], 1));
+
+bars.append("g").attr("class", "grid")
+  .selectAll("line").data(ticks).join("line")
+  .attr("x1", d => x(d)).attr("x2", d => x(d)).attr("y1", padTop).attr("y2", BH);
+
+bars.append("g").attr("class", "axis")
+  .attr("transform", `translate(0,${padTop - 4})`)
+  .call(d3.axisTop(x).tickValues(ticks).tickSize(0).tickPadding(2).tickFormat(d =>
+      d.getMonth() === 0 ? d3.timeFormat("%b. %Y")(d) : d3.timeFormat("%b.")(d)));
+
+bars.append("line").attr("class", "today-line")
+  .attr("x1", x(TODAY)).attr("x2", x(TODAY)).attr("y1", padTop).attr("y2", BH);
+
+// fade for ongoing bars
+const defs = bars.append("defs");
+const grad = defs.append("linearGradient").attr("id", "fade");
+grad.append("stop").attr("offset", "70%").attr("stop-color", "#fff").attr("stop-opacity", 1);
+grad.append("stop").attr("offset", "100%").attr("stop-color", "#fff").attr("stop-opacity", 0);
+defs.append("mask").attr("id", "fadeMask").attr("maskContentUnits", "objectBoundingBox")
+  .append("rect").attr("width", 1).attr("height", 1).attr("fill", "url(#fade)");
+
+const rows = bars.append("g").selectAll("g").data(DATA).join("g")
+  .attr("class", "row")
+  .attr("transform", (d, i) => `translate(0,${padTop + i * rowH})`);
+
+rows.append("text").attr("class", "row-label")
+  .attr("x", 0).attr("y", rowH / 2).text(d => d.city);
+
+rows.append("rect").attr("class", "bar")
+  .attr("x", d => x(d.s))
+  .attr("width", d => Math.max(4, x(d.e) - x(d.s)))
+  .attr("y", (rowH - barH) / 2).attr("height", barH)
+  .attr("mask", d => d.ongoing ? "url(#fadeMask)" : null);
+
+rows.filter(d => d.ongoing).append("text").attr("class", "ongoing-label")
+  .attr("x", d => x(d.e) + 6).attr("y", rowH / 2).text("Ongoing");
+
+// full-row hit target, on top
+bindHover(rows.append("rect").attr("class", "row-hit")
+  .attr("x", 0).attr("width", BW).attr("y", 0).attr("height", rowH));
+  </script>
+</body>
+</html>
